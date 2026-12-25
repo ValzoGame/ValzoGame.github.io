@@ -12,6 +12,8 @@ header { display: flex; align-items: center; gap: .75rem; }
 header img { width: 48px; height: 48px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
 .shots img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #333850; }
+/* Місце під смугу прокрутки є завжди: сторінка не з'їжджає вбік, коли вона з'являється. */
+html { scrollbar-gutter: stable; }
 header h1 { margin-right: auto; }
 /* Меню мов випадає поверх сторінки й нічого не зсуває. */
 nav { position: relative; }
@@ -72,12 +74,12 @@ document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.ope
 document.addEventListener("keydown", e => { if (e.key === "Escape") menu.open = false; });
 
 // Мова: з адреси (?lang=uk), інакше з браузера, інакше англійська.
-fetch("texts.json").then(r => r.json()).then(texts => {
-  const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "").slice(0, 2);
-  const code = Object.hasOwn(texts, wanted) ? wanted : "en";
-  const t = texts[code];
-  const flag = c => Object.assign(new Image(), { src: `flags/${c}.svg`, alt: "" });
+// Мова міняється на місці, без перезавантаження сторінки.
+const flag = c => Object.assign(new Image(), { src: `flags/${c}.svg`, alt: "" });
+let texts;
 
+function show(code) {
+  const t = texts[code];
   document.documentElement.lang = code;
   document.title = `ValzoGame · ${t.title}`;
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
@@ -91,11 +93,25 @@ fetch("texts.json").then(r => r.json()).then(texts => {
     const link = Object.assign(document.createElement("a"), { href: `?lang=${c}`, lang: c });
     link.append(flag(c), other.name);
     if (c === code) link.setAttribute("aria-current", "page");
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      history.replaceState(null, "", link.href);
+      menu.open = false;
+      show(c);
+    });
     const item = document.createElement("li");
     item.append(link);
     return item;
   }));
-});
+}
+
+// Поки тексти не прийшли, сторінку не показуємо, щоб англійська не блимала перед потрібною мовою.
+document.body.style.visibility = "hidden";
+fetch("texts.json").then(r => r.json()).then(data => {
+  texts = data;
+  const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "").slice(0, 2);
+  show(Object.hasOwn(texts, wanted) ? wanted : "en");
+}).finally(() => document.body.style.visibility = "");
 </script>
 </body>
 </html>
