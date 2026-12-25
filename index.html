@@ -66,7 +66,7 @@ fetch("texts.json").then(r => r.json()).then(texts => {
   document.title = `ValzoGame · ${t.title}`;
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
   document.querySelectorAll("[data-shot]").forEach(img => {
-    img.src = `shots/${code}/${img.dataset.shot}.png`;
+    img.src = `shots/uk/${img.dataset.shot}.png`;
     img.alt = `${t.title} ${img.dataset.shot}`;
   });
   document.getElementById("privacy").href = "privacy.html#" + (code === "uk" ? "uk" : "en");
