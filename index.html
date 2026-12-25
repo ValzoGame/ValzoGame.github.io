@@ -12,15 +12,26 @@ header { display: flex; align-items: center; gap: .75rem; }
 header img { width: 48px; height: 48px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
 .shots img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #333850; }
-summary { cursor: pointer; }
-nav ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .25rem; }
+header h1 { margin-right: auto; }
+/* Меню мов випадає поверх сторінки й нічого не зсуває. */
+nav { position: relative; }
+summary { cursor: pointer; list-style: none; white-space: nowrap; padding: .4rem .8rem; border: 1px solid #333850; border-radius: 10px; background: #1f2231; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "▾"; margin-left: .5rem; opacity: .6; }
+nav ul { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 1; margin: 0; padding: .5rem; list-style: none;
+  display: grid; grid-template-columns: 1fr 1fr; gap: .15rem; width: min(21rem, calc(100vw - 3rem)); max-height: 70vh; overflow-y: auto;
+  background: #1f2231; border: 1px solid #333850; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+nav ul a { display: block; padding: .3rem .5rem; border-radius: 8px; color: #e8eaf2; text-decoration: none; }
+nav ul a:hover, nav ul a:focus-visible, nav ul a[aria-current] { background: #333850; }
 nav img { width: 22px; height: 16px; vertical-align: -2px; margin-right: .4rem; }
 </style>
 </head>
 <body>
 <!-- Тексти всіма мовами: texts.json. Елемент з data-t="ключ" отримує текст цього ключа. -->
-<nav><details><summary id="current">Language</summary><ul id="languages"></ul></details></nav>
-<header><img src="icon.svg" alt=""><h1>ValzoGame</h1></header>
+<header>
+<img src="icon.svg" alt=""><h1>ValzoGame</h1>
+<nav><details id="menu"><summary id="current">Language</summary><ul id="languages"></ul></details></nav>
+</header>
 <p data-t="tagline">We make small games for phones: simple, calm, nothing extra.</p>
 
 <!-- Гра: щоб додати ще одну, скопіюйте цей блок. -->
@@ -55,6 +66,11 @@ nav img { width: 22px; height: 16px; vertical-align: -2px; margin-right: .4rem; 
 <p><a id="privacy" href="privacy.html" data-t="privacy">Privacy Policy</a></p>
 
 <script>
+// Меню мов закривається кліком повз нього та клавішею Escape.
+const menu = document.getElementById("menu");
+document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") menu.open = false; });
+
 // Мова: з адреси (?lang=uk), інакше з браузера, інакше англійська.
 fetch("texts.json").then(r => r.json()).then(texts => {
   const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "").slice(0, 2);
@@ -74,6 +90,7 @@ fetch("texts.json").then(r => r.json()).then(texts => {
   document.getElementById("languages").replaceChildren(...Object.entries(texts).map(([c, other]) => {
     const link = Object.assign(document.createElement("a"), { href: `?lang=${c}`, lang: c });
     link.append(flag(c), other.name);
+    if (c === code) link.setAttribute("aria-current", "page");
     const item = document.createElement("li");
     item.append(link);
     return item;
