@@ -4,18 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ValzoGame</title>
+<link rel="icon" href="icon.svg">
 <style>
-body { margin: 0 auto; max-width: 42rem; padding: 1.5rem; font: 1rem/1.6 system-ui, sans-serif; background: #14161f; color: #e8eaf2; }
+body { margin: 0 auto; max-width: 56rem; padding: 1.5rem; font: 1rem/1.6 system-ui, sans-serif; background: #14161f; color: #e8eaf2; }
 a { color: #54c7ff; }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.15rem; margin-top: 2rem; }
-hr { border: 0; border-top: 1px solid #333850; margin: 3rem 0; }
+header { display: flex; align-items: center; gap: .75rem; }
+header img { width: 48px; height: 48px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
+.shots img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #333850; }
+summary { cursor: pointer; }
+nav ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .25rem; }
+nav img { width: 22px; height: 16px; vertical-align: -2px; margin-right: .4rem; }
 </style>
 </head>
 <body>
-<h1>ValzoGame</h1>
-<p>Small games.</p>
-<p><a href="privacy.html">Privacy Policy</a></p>
-<p><a href="mailto:valzogame@gmail.com">valzogame@gmail.com</a></p>
+<!-- Тексти всіма мовами: texts.json. Елемент з data-t="ключ" отримує текст цього ключа. -->
+<nav><details><summary id="current">Language</summary><ul id="languages"></ul></details></nav>
+<header><img src="icon.svg" alt=""><h1>ValzoGame</h1></header>
+<p data-t="tagline">We make small games for phones: simple, calm, nothing extra.</p>
+
+<!-- Гра: щоб додати ще одну, скопіюйте цей блок. -->
+<section>
+<h2 data-t="title">Tic-Tac-Toe</h2>
+<p data-t="intro"></p>
+<ul>
+<li><strong data-t="rules"></strong>
+<ul>
+<li><strong data-t="classic_name"></strong> — <span data-t="classic"></span></li>
+<li><strong data-t="vanishing_name"></strong> — <span data-t="vanishing"></span></li>
+<li><strong data-t="reverse_name"></strong> — <span data-t="reverse"></span></li>
+</ul></li>
+<li data-t="bot"></li>
+<li data-t="music"></li>
+<li data-t="languages"></li>
+<li data-t="noads"></li>
+</ul>
+<p><strong data-t="soon"></strong></p>
+<div class="shots">
+<img data-shot="1" width="540" height="960" alt="">
+<img data-shot="2" width="540" height="960" alt="">
+<img data-shot="3" width="540" height="960" alt="">
+<img data-shot="4" width="540" height="960" alt="">
+</div>
+</section>
+
+<h2 data-t="other_title"></h2>
+<p data-t="other"></p>
+<h2 data-t="contact_title">Contact</h2>
+<p><span data-t="contact"></span> <a href="mailto:valzogame@gmail.com">valzogame@gmail.com</a></p>
+<p><a id="privacy" href="privacy.html" data-t="privacy">Privacy Policy</a></p>
+
+<script>
+// Мова: з адреси (?lang=uk), інакше з браузера, інакше англійська.
+fetch("texts.json").then(r => r.json()).then(texts => {
+  const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "").slice(0, 2);
+  const code = Object.hasOwn(texts, wanted) ? wanted : "en";
+  const t = texts[code];
+  const flag = c => Object.assign(new Image(), { src: `flags/${c}.svg`, alt: "" });
+
+  document.documentElement.lang = code;
+  document.title = `ValzoGame · ${t.title}`;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
+  document.querySelectorAll("[data-shot]").forEach(img => {
+    img.src = `shots/${code}/${img.dataset.shot}.png`;
+    img.alt = `${t.title} ${img.dataset.shot}`;
+  });
+  document.getElementById("privacy").href = "privacy.html#" + (code === "uk" ? "uk" : "en");
+  document.getElementById("current").replaceChildren(flag(code), t.name);
+  document.getElementById("languages").replaceChildren(...Object.entries(texts).map(([c, other]) => {
+    const link = Object.assign(document.createElement("a"), { href: `?lang=${c}`, lang: c });
+    link.append(flag(c), other.name);
+    const item = document.createElement("li");
+    item.append(link);
+    return item;
+  }));
+});
+</script>
 </body>
 </html>
