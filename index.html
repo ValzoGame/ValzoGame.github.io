@@ -54,6 +54,7 @@ nav img { width: 22px; height: 16px; vertical-align: -2px; margin-right: .4rem; 
 </ul>
 <p><strong data-t="soon"></strong></p>
 <div class="shots">
+<!-- Знімки вибраної мови: shots/<код>/1-4.png -->
 <img data-shot="1" width="540" height="960" alt="">
 <img data-shot="2" width="540" height="960" alt="">
 <img data-shot="3" width="540" height="960" alt="">
@@ -84,7 +85,7 @@ function show(code) {
   document.title = `ValzoGame · ${t.title}`;
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
   document.querySelectorAll("[data-shot]").forEach(img => {
-    img.src = `shots/uk/${img.dataset.shot}.png`;
+    img.src = `shots/${code}/${img.dataset.shot}.png`;
     img.alt = `${t.title} ${img.dataset.shot}`;
   });
   document.getElementById("privacy").href = "privacy.html#" + (code === "uk" ? "uk" : "en");
